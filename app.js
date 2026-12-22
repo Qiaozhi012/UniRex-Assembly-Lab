@@ -9,13 +9,13 @@ window.addEventListener("unhandledrejection", () => {
     el.textContent =
       "模型加载失败，请检查 WebGL 及静态文件 / Check WebGL and assets";
 });
-const gltf = await new GLTFLoader().loadAsync("robot.glb?v=home1222");
+const gltf = await new GLTFLoader().loadAsync("robot.glb?v=amber1222");
 const root = gltf.scene;
 root.updateMatrixWorld();
 const v = (...a) => new T.Vector3(...a);
 const box = (o) => new T.Box3().setFromObject(o, true);
 const parts = [];
-const home = await (await fetch("home.json?v=home1222")).json();
+const home = await (await fetch("home.json?v=amber1222")).json();
 root.traverse((o) => {
   const i = gltf.parser.associations.get(o)?.nodes;
   if (i == null || !o.isMesh) return;
@@ -37,7 +37,7 @@ root.traverse((o) => {
 });
 const $ = (id) => document.getElementById(id),
   stage = $("stage");
-const data = await (await fetch("assembly.json?v=home1222")).json();
+const data = await (await fetch("assembly.json?v=amber1222")).json();
 const scene = new T.Scene(),
   camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 5);
 const renderer = new T.WebGLRenderer({
@@ -201,7 +201,7 @@ const sets = [
   [63, 64, 60, 62, 65, 61],
   [54, 57, 58, 55, 56, 53],
 ];
-const [redWhite] = await (await fetch("colorways.json?v=home1222")).json();
+const [redWhite] = await (await fetch("colorways.json?v=amber1222")).json();
 const views = [
   "轴测视图|Iso",
   "正视图|Front",
@@ -239,14 +239,16 @@ for (const p of parts) {
   if (p.group >= 6) p.role = sets[p.group].indexOf(i);
   p.home = o.position.clone();
   o.castShadow = o.receiveShadow = true;
+  p.eye = p.name === "eye";
   p.bearing = p.name === "16X22X4";
   p.print = Object.hasOwn(redWhite.colors, i);
   p.original = o.material.color.clone();
   o.material = new T.MeshStandardMaterial({
-    roughness: p.bearing ? 0.21 : 0.57,
+    map: p.eye ? o.material.map : null,
+    roughness: p.eye ? 0.28 : p.bearing ? 0.21 : 0.57,
     envMap: p.bearing ? steelMap : null,
     envMapIntensity: 1.55,
-    metalness: p.bearing ? 0.96 : 0.13,
+    metalness: p.eye ? 0 : p.bearing ? 0.96 : 0.13,
     side: T.DoubleSide,
   });
   p.line = new T.Line(
@@ -591,6 +593,7 @@ gizmo.addEventListener("objectChange", () => {
 });
 gizmo.addEventListener("change", () => (dirty = true));
 function presetColor(p) {
+  if (p.eye) return "#ffffff";
   if (p.bearing) return "#c4ccd6";
   if (p.custom) return p.custom;
   if (scheme === 5) return p.original;

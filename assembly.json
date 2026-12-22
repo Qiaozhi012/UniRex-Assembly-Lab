@@ -1021,6 +1021,16 @@
         ]
       },
       "doubleSided": true
+    },
+    {
+      "name": "V1 amber",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.28
+      }
     }
   ],
   "meshes": [
@@ -1702,10 +1712,11 @@
         {
           "attributes": {
             "NORMAL": 70,
-            "POSITION": 30
+            "POSITION": 30,
+            "TEXCOORD_0": 120
           },
           "indices": 110,
-          "material": 0,
+          "material": 1,
           "mode": 4
         }
       ]
@@ -1716,10 +1727,11 @@
         {
           "attributes": {
             "NORMAL": 70,
-            "POSITION": 30
+            "POSITION": 30,
+            "TEXCOORD_0": 121
           },
           "indices": 110,
-          "material": 0,
+          "material": 1,
           "mode": 4
         }
       ]
