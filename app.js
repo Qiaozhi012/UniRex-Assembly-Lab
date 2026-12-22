@@ -9,26 +9,35 @@ window.addEventListener("unhandledrejection", () => {
     el.textContent =
       "模型加载失败，请检查 WebGL 及静态文件 / Check WebGL and assets";
 });
-const gltf = await new GLTFLoader().loadAsync("robot.glb?v=step1222");
+const gltf = await new GLTFLoader().loadAsync("robot.glb?v=home1222");
 const root = gltf.scene;
-// Keep every local STEP transform intact. Align both soles using one rigid motion.
-const cadPose = await (await fetch("home.json?v=step1222")).json();
-root.quaternion.fromArray(cadPose.rotation);
-root.position.fromArray(cadPose.translation);
-root.updateMatrixWorld(true);
+root.updateMatrixWorld();
 const v = (...a) => new T.Vector3(...a);
 const box = (o) => new T.Box3().setFromObject(o, true);
 const parts = [];
-
+const home = await (await fetch("home.json?v=home1222")).json();
 root.traverse((o) => {
   const i = gltf.parser.associations.get(o)?.nodes;
   if (i == null || !o.isMesh) return;
+  // Apply a world-space rigid displacement in the original STEP parent frame.
+  const { rotation, translation } = home.poses[i];
+  const motion = new T.Matrix4().makeRotationFromQuaternion(
+    new T.Quaternion().fromArray(rotation),
+  );
+  motion.setPosition(...translation);
+  const local = o.parent.matrixWorld
+    .clone()
+    .invert()
+    .multiply(motion)
+    .multiply(o.matrixWorld);
+  local.decompose(o.position, o.quaternion, o.scale);
+  o.updateMatrixWorld(true);
   const center = box(o).getCenter(v());
   parts.push({ o, i, center });
 });
 const $ = (id) => document.getElementById(id),
   stage = $("stage");
-const data = await (await fetch("assembly.json?v=step1222")).json();
+const data = await (await fetch("assembly.json?v=home1222")).json();
 const scene = new T.Scene(),
   camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 5);
 const renderer = new T.WebGLRenderer({
@@ -181,20 +190,7 @@ const groups = [
   "左脚|Left foot",
   "右脚|Right foot",
 ];
-const roles = [
-  "中间脚部",
-  "内侧支撑",
-  "外侧支撑",
-  "内侧饰板",
-  "外侧饰板",
-  "脚底 TPU",
-];
-const footSet = (side) =>
-  roles.map((role) =>
-    data.nodes.findIndex(
-      (n) => data.meshes[n.mesh]?.name === side + " · " + role,
-    ),
-  );
+// Body, medial / lateral support, medial / lateral trim, sole.
 const sets = [
   [1, 12, 2, 3, 13, 14, 68],
   [15, 37, 22, 23, 38, 27, 28, 17, 30, 32, 34, 20],
@@ -202,10 +198,10 @@ const sets = [
   [39, 41, 40, 42],
   [44, 47, 45, 48, 49, 46, 51, 50, 66, 67],
   [4, 5, 6, 7, 8, 9],
-  footSet("左脚"),
-  footSet("右脚"),
+  [63, 64, 60, 62, 65, 61],
+  [54, 57, 58, 55, 56, 53],
 ];
-const [redWhite] = await (await fetch("colorways.json?v=step1222")).json();
+const [redWhite] = await (await fetch("colorways.json?v=home1222")).json();
 const views = [
   "轴测视图|Iso",
   "正视图|Front",
@@ -234,46 +230,13 @@ let autoFrame = true,
   playing = false,
   dirty = true;
 const tr = (s) => s.split("|")[en] || s;
-const names = {
-  1: "Torso shell",
-  66: "Left eye",
-  67: "Right eye",
-  68: "Battery side cover",
-  13: "Battery box",
-  17: "Left inner support",
-  18: "Right inner support",
-  19: "Right leg cover",
-  20: "Left leg cover",
-  44: "Lower head",
-  46: "Upper head",
-  47: "Head servo mount",
-  49: "Controller board",
-  50: "Face",
-  51: "Jaw",
-};
-const title = (p) => (en && names[p.i] ? names[p.i] : p.name);
+const title = (p) => p.name;
 const expanded = new Set([0]);
 for (const p of parts) {
   const { o, i, center } = p;
   p.name = data.meshes[data.nodes[i].mesh].name;
-  if (i >= 17 && i <= 20) {
-    p.name = ["左腿内侧盖板", "右腿内侧盖板", "右腿外侧盖板", "左腿外侧盖板"][i - 17];
-  }
-  if (i >= 66) p.name = ["左眼", "右眼", "电池侧盖"][i - 66];
   p.group = sets.findIndex((a) => a.includes(i));
-  if (p.group >= 6) {
-    p.role = sets[p.group].indexOf(i);
-    names[i] =
-      (p.group === 6 ? "L · " : "R · ") +
-      [
-        "Foot body",
-        "Inner support",
-        "Outer support",
-        "Inner trim",
-        "Outer trim",
-        "TPU sole",
-      ][p.role];
-  }
+  if (p.group >= 6) p.role = sets[p.group].indexOf(i);
   p.home = o.position.clone();
   o.castShadow = o.receiveShadow = true;
   p.bearing = p.name === "16X22X4";
@@ -792,7 +755,7 @@ function tree() {
     const members = parts.filter(
       (p) =>
         p.group === k &&
-        (p.name + " " + title(p) + " " + p.i + " " + g)
+        (p.name + " " + p.i + " " + g)
           .toLowerCase()
           .includes(q),
     );

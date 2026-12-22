@@ -1739,7 +1739,7 @@
       ]
     },
     {
-      "name": "左脚 · 中间脚部",
+      "name": "feet",
       "primitives": [
         {
           "attributes": {
@@ -1753,7 +1753,7 @@
       ]
     },
     {
-      "name": "左脚 · 外侧饰板",
+      "name": "feet cover",
       "primitives": [
         {
           "attributes": {
@@ -1767,7 +1767,7 @@
       ]
     },
     {
-      "name": "左脚 · 内侧饰板",
+      "name": "feet cover",
       "primitives": [
         {
           "attributes": {
@@ -1781,7 +1781,7 @@
       ]
     },
     {
-      "name": "右脚 · 外侧支撑",
+      "name": "ankle pitch_left",
       "primitives": [
         {
           "attributes": {
@@ -1795,7 +1795,7 @@
       ]
     },
     {
-      "name": "右脚 · 内侧支撑",
+      "name": "ankle pitch_left",
       "primitives": [
         {
           "attributes": {
@@ -1809,7 +1809,7 @@
       ]
     },
     {
-      "name": "左脚 · 外侧支撑",
+      "name": "ankle pitch_right",
       "primitives": [
         {
           "attributes": {
@@ -1823,7 +1823,7 @@
       ]
     },
     {
-      "name": "左脚 · 内侧支撑",
+      "name": "ankle pitch_right",
       "primitives": [
         {
           "attributes": {
@@ -1837,7 +1837,7 @@
       ]
     },
     {
-      "name": "左脚 · 脚底 TPU",
+      "name": "sole_TPU",
       "primitives": [
         {
           "attributes": {
@@ -1851,7 +1851,7 @@
       ]
     },
     {
-      "name": "右脚 · 脚底 TPU",
+      "name": "sole_TPU",
       "primitives": [
         {
           "attributes": {
@@ -1865,7 +1865,7 @@
       ]
     },
     {
-      "name": "右脚 · 内侧饰板",
+      "name": "feet cover",
       "primitives": [
         {
           "attributes": {
@@ -1879,7 +1879,7 @@
       ]
     },
     {
-      "name": "右脚 · 外侧饰板",
+      "name": "feet cover",
       "primitives": [
         {
           "attributes": {
@@ -1893,7 +1893,7 @@
       ]
     },
     {
-      "name": "右脚 · 中间脚部",
+      "name": "feet",
       "primitives": [
         {
           "attributes": {
