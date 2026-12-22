@@ -214,19 +214,7 @@ const sets = [
   footSet("左脚"),
   footSet("右脚"),
 ];
-// The stored scheme IDs also select the original hardware colors.
-const presets = await (await fetch("colorways.json")).json();
-const byId = new Map(presets.map((item) => [item.scheme, item]));
-const englishNames = ["Red & white", "Blue", "Green", "Default 4", "Default 5"];
-const labels = presets.map(
-  (item, index) => item.name + "|" + englishNames[index],
-);
-labels.push("STEP 原色|STEP original");
-const schemes = presets.map(({ colors }) => [
-  colors[46],
-  colors[46] === colors[1] ? colors[51] : colors[1],
-]);
-schemes.push(["#cad1ee", "#cad1ee"]);
+const [redWhite] = await (await fetch("colorways.json?v=redwhite")).json();
 const views = [
   "轴测视图|Iso",
   "正视图|Front",
@@ -643,7 +631,7 @@ function presetColor(p) {
   if (p.bearing) return "#c4ccd6";
   if (p.custom) return p.custom;
   if (scheme === 5) return p.original;
-  if (p.print) return byId.get(scheme).colors[p.i];
+  if (p.print) return redWhite.colors[p.i];
   if (scheme === 0) {
     if (p.name.startsWith("S288") || p.name === "LP-E6") return "#283344";
     return p.group === 5 ? "#e52230" : "#ffffff";
@@ -1053,27 +1041,23 @@ function translate() {
   }
   options("view", views, Math.max(0, $("view").selectedIndex));
   options("scope", ["全部组件|All parts", ...groups], scope + 1);
-  $("colors").replaceChildren(
-    ...schemes.map(([a, b], i) => {
-      const el = document.createElement("button");
-      el.style.background =
-        "linear-gradient(135deg," + a + " 55%," + b + " 55%)";
-      const id = presets[i]?.scheme ?? 5;
-      el.title = tr(labels[i]);
-      el.setAttribute("aria-label", el.title);
-      el.classList.toggle(
-        "active",
-        scheme === id && !parts.some((p) => p.custom),
-      );
-      el.onclick = () => {
-        scheme = id;
-        detach();
-        parts.forEach((p) => delete p.custom);
-        translate();
-      };
-      return el;
-    }),
+  const resetColor = document.createElement("button");
+  const colors = redWhite.colors;
+  resetColor.style.background =
+    `linear-gradient(135deg, ${colors[46]} 55%, ${colors[1]} 55%)`;
+  resetColor.title = tr(redWhite.name + "|Red & white");
+  resetColor.setAttribute("aria-label", resetColor.title);
+  resetColor.classList.toggle(
+    "active",
+    scheme === redWhite.scheme && !parts.some((p) => p.custom),
   );
+  resetColor.onclick = () => {
+    scheme = redWhite.scheme;
+    detach();
+    parts.forEach((p) => delete p.custom);
+    translate();
+  };
+  $("colors").replaceChildren(resetColor);
   activeLabel();
   if (editing) $("edStatus").textContent = tr("本机自动保存|Local auto-save");
   select(selected);
