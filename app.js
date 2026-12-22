@@ -190,9 +190,10 @@ const groups = [
   "左脚|Left foot",
   "右脚|Right foot",
 ];
-// Body, medial / lateral support, medial / lateral trim, sole.
+const bodyCore = [1, 12, 2, 3];
+const batteryAssembly = [13, 14, 68]; // Battery box, LP-E6, side cover
 const sets = [
-  [1, 12, 2, 3, 13, 14, 68],
+  [...bodyCore, ...batteryAssembly],
   [15, 37, 22, 23, 38, 27, 28, 17, 30, 32, 34, 20],
   [16, 35, 21, 24, 36, 25, 26, 18, 29, 31, 33, 19],
   [39, 41, 40, 42],
@@ -306,7 +307,17 @@ if (new Set(sets.flat()).size !== parts.length ||
     sets.flat().length !== parts.length || parts.some((p) => p.group < 0))
   throw Error("Invalid assembly membership");
 $("partCount").textContent = parts.length;
-const factory = [sets.flat(), ...sets].map((order, k) => ({
+// Keep the assembly tree and individual component sequences independent.
+const [, leftLeg, rightLeg, neck, head, tail, leftFoot, rightFoot] = sets;
+const fullOrder = [
+  ...bodyCore,
+  ...leftLeg, ...leftFoot,
+  ...rightLeg, ...rightFoot,
+  ...tail,
+  ...batteryAssembly,
+  ...neck, ...head,
+];
+const factory = [fullOrder, ...sets].map((order, k) => ({
   order: [...order],
   offsets: Object.fromEntries(
     order.map((i) => [i, byPart.get(i)[k ? "local" : "global"].toArray()]),
@@ -348,7 +359,13 @@ let plans = structuredClone(factory),
 const historyStack = [];
 try {
   const s = localStorage.getItem(planKey);
-  if (s) plans = validatePlan(JSON.parse(s));
+  if (s) {
+    plans = validatePlan(JSON.parse(s));
+    // Upgrade the old default without losing custom orders or offsets.
+    const previous = sets.flat();
+    if (plans[0].order.every((id, i) => id === previous[i]))
+      plans[0].order = [...fullOrder];
+  }
 } catch {}
 const plan = () => plans[scope + 1];
 const list = () => plan().order.map((i) => byPart.get(i));
