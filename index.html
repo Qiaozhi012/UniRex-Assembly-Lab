@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>UniRex | 3D Assembly Lab</title
+  ><link rel="icon" href="data:," />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+  <body>
+    <script type="module" src="app.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <header>
+      <strong><i></i>UniRex</strong><b>3D Assembly Lab</b><span></span
+      ><button id="lang">◎　EN</button
+      ><button id="save" class="blue">
+        ↓　<span data-t="导出高清图|Export PNG"></span>
+      </button>
+    </header>
+    <main id="stage"></main>
+    <aside id="editor" hidden>
+      <div class="edrow">
+        <b data-t="编辑装配|Edit assembly"></b
+        ><button id="done" class="blue" data-t="完成|Done"></button>
+      </div>
+      <select id="editScope"></select>
+      <div id="edPart"></div>
+      <div class="edrow" id="xyz"></div>
+      <div class="edrow">
+        <span data-t="偏移量 · mm|Offset · mm"></span
+        ><button id="resetPart" data-t="还原位置|Reset offset"></button>
+      </div>
+      <div class="edrow">
+        <b data-t="装配顺序|Sequence"></b><button id="earlier">↑</button
+        ><button id="later">↓</button
+        ><input type="number" min="1" id="seqIndex" /><button
+          id="moveTo"
+          data-t="移至|Move"
+        ></button>
+      </div>
+      <section id="sequence"></section>
+      <div class="edrow">
+        <button id="undo" data-t="撤销|Undo"></button
+        ><button id="resetScope" data-t="重置本组|Reset group"></button
+        ><button id="preview" class="blue" data-t="▶ 预览|▶ Play"></button>
+      </div>
+      <div class="edrow">
+        <span id="edStatus" role="status"></span
+        ><button id="downloadPlan" data-t="导出|Export"></button
+        ><button id="loadPlan" data-t="导入|Import"></button
+        ><input type="file" id="planFile" accept=".json" hidden />
+      </div>
+    </aside>
+    <div
+      id="editTip"
+      class="card"
+      hidden
+      data-t="拖动彩色箭头调整位置 · 拖动列表重排步骤|Drag arrows to move parts · Drag rows to reorder"
+    ></div>
+    <aside id="tree">
+      <h3>
+        <span data-t="装配树|Assembly tree"></span><small>62</small
+        ><button id="close">‹</button>
+      </h3>
+      <input id="query" type="search" />
+      <section id="rows"></section>
+      <footer>
+        <button id="restore" data-t="显示全部|Show all"></button
+        ><button id="clear" data-t="重置模型|Reset model"></button>
+      </footer>
+    </aside>
+    <button class="card" id="open">☰</button>
+    <div id="tools" class="card">
+      <select id="view"></select
+      ><button id="fit" title="Fit">
+        <svg width="16" height="16" viewBox="0 0 16 16">
+          <path
+            d="M1 6V1H6 M10 1H15V6 M15 10V15H10 M6 15H1V10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          />
+        </svg></button
+      ><button id="plus">＋</button><button id="minus">−</button>
+    </div>
+    <div id="palette" class="card">
+      <h4 data-t="整机配色|Colorway"></h4>
+      <div id="colors"></div>
+      <div id="paletteActions">
+        <button id="library" data-t="我的配色|My colors"></button>
+        <button id="saveStyle" data-t="＋ 保存配色|＋ Save"></button>
+      </div>
+      <label id="standLabel"
+        ><input type="checkbox" id="stand" checked /><span
+          data-t="圆形站台|Platform"
+        ></span
+      ></label>
+    </div>
+    <div id="info" class="card" hidden></div>
+    <dialog id="styles">
+      <div class="dialogTitle">
+        <b data-t="我的配色|My colors"></b
+        ><button id="exitStyles" aria-label="Close">×</button>
+      </div>
+      <p
+        data-t="选中打印件即可调色。方案保存在此浏览器中。|Select a printed part to recolor it. Saved in this browser."
+      ></p>
+      <form id="storeStyle">
+        <input
+          required
+          maxlength="36"
+          id="styleName"
+          autocomplete="off"
+        /><button class="blue" data-t="保存当前配色|Save current"></button>
+      </form>
+      <p id="styleError" role="alert"></p>
+      <div id="styleList"></div>
+    </dialog>
+    <div id="dock" class="card">
+      <nav>
+        <button id="assembled" data-t="整机|Model"></button
+        ><button id="explode" data-t="爆炸图|Explode"></button
+        ><button id="steps" data-t="装配演示|Assembly"></button
+        ><select id="scope"></select>
+        <button id="edit" data-t="编辑|Edit"></button>
+      </nav>
+      <div id="manual">
+        <label data-t="爆炸程度|Spread"></label
+        ><input id="range" type="range" min="0" max="100" value="0" /><output
+          id="percent"
+          >0%</output
+        ><label
+          ><input type="checkbox" checked id="lines" /><span
+            data-t="引线|Guides"
+          ></span
+        ></label>
+      </div>
+      <div id="player" hidden>
+        <button id="prev">◀│</button><button id="play">▶</button
+        ><button id="next">│▶</button><span id="step"></span
+        ><small data-t="顺序待确认|Order unverified"></small>
+      </div>
+    </div>
+    <div id="loading">UniRex　/　Loading STEP geometry…</div>
+  </body>
+</html>
