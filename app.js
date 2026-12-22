@@ -9,7 +9,7 @@ window.addEventListener("unhandledrejection", () => {
     el.textContent =
       "模型加载失败，请检查 WebGL 及静态文件 / Check WebGL and assets";
 });
-const gltf = await new GLTFLoader().loadAsync("robot.glb?v=amber1222");
+const gltf = await new GLTFLoader().loadAsync("robot.glb?v=servo1222");
 const root = gltf.scene;
 root.updateMatrixWorld();
 const v = (...a) => new T.Vector3(...a);
@@ -37,7 +37,7 @@ root.traverse((o) => {
 });
 const $ = (id) => document.getElementById(id),
   stage = $("stage");
-const data = await (await fetch("assembly.json?v=amber1222")).json();
+const data = await (await fetch("assembly.json?v=servo1222")).json();
 const scene = new T.Scene(),
   camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 5);
 const renderer = new T.WebGLRenderer({
@@ -616,7 +616,7 @@ function presetColor(p) {
   if (scheme === 5) return p.original;
   if (p.print) return redWhite.colors[p.i];
   if (scheme === 0) {
-    if (p.name.startsWith("S288") || p.name === "LP-E6") return "#283344";
+    if (p.name.startsWith("s288_") || p.name === "LP-E6") return "#283344";
     return p.group === 5 ? "#e52230" : "#ffffff";
   }
   return "#283344";
